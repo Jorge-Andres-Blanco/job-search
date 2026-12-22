@@ -15,6 +15,7 @@ import json
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -29,12 +30,41 @@ DEFAULT_SCOPE = "config,profile,tracker"
 IGNORED_NAMES = {".DS_Store", "__pycache__", ".git"}
 
 
-def run_gdrive(args: list[str], expect_json: bool = False) -> tuple[int, str, str]:
+TRANSIENT_ERROR_MARKERS = (
+    "rateLimitExceeded",
+    "RATE_LIMIT_EXCEEDED",
+    "userRateLimitExceeded",
+    "429",
+    "503",
+    "backendError",
+)
+
+
+def run_gdrive(
+    args: list[str],
+    expect_json: bool = False,
+    max_attempts: int = 4,
+    base_delay_s: float = 2.0,
+) -> tuple[int, str, str]:
     cmd = ["gdrive", *args]
-    proc = subprocess.run(cmd, capture_output=True, text=True)
-    if expect_json and proc.returncode == 0:
-        return proc.returncode, proc.stdout, proc.stderr
-    return proc.returncode, proc.stdout, proc.stderr
+    last_rc, last_out, last_err = 1, "", ""
+    for attempt in range(1, max_attempts + 1):
+        proc = subprocess.run(cmd, capture_output=True, text=True)
+        last_rc, last_out, last_err = proc.returncode, proc.stdout, proc.stderr
+        if last_rc == 0:
+            return last_rc, last_out, last_err
+        combined = f"{last_out}\n{last_err}"
+        is_transient = any(marker in combined for marker in TRANSIENT_ERROR_MARKERS)
+        if not is_transient or attempt == max_attempts:
+            return last_rc, last_out, last_err
+        delay = base_delay_s * (2 ** (attempt - 1))
+        print(
+            f"Transient Drive error on `gdrive {' '.join(args[:2])}` "
+            f"(attempt {attempt}/{max_attempts}); retrying in {delay:.0f}s...",
+            file=sys.stderr,
+        )
+        time.sleep(delay)
+    return last_rc, last_out, last_err
 
 
 def ensure_gdrive_cli() -> None:

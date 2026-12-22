@@ -43,7 +43,7 @@ TRANSIENT_ERROR_MARKERS = (
 def run_gdrive(
     args: list[str],
     expect_json: bool = False,
-    max_attempts: int = 4,
+    max_attempts: int = 5,
     base_delay_s: float = 2.0,
 ) -> tuple[int, str, str]:
     cmd = ["gdrive", *args]
@@ -70,8 +70,9 @@ def run_gdrive(
 def ensure_gdrive_cli() -> None:
     if shutil.which("gdrive") is None:
         raise RuntimeError(
-            "The `gdrive` CLI is not installed on PATH. "
-            "Enable/run the Google Drive plugin (`gdrive`) in Antigravity first."
+            "The `gdrive` CLI is not on this shell's PATH. "
+            "Antigravity injects plugin CLIs only into the agent's PATH (not your regular OS terminal). "
+            "Ask the Antigravity agent to run `scripts/sync_drive.py`, or use `rclone` / the Google Drive web UI from a regular shell."
         )
     rc, out, err = run_gdrive(["--version"])
     if rc != 0:
@@ -250,6 +251,22 @@ def parse_scopes(raw: str) -> list[str]:
     return [s.strip() for s in raw.split(",") if s.strip()]
 
 
+def resolve_effective_root(root_id: str, root_name: str) -> tuple[str, str, list[dict]]:
+    """Auto-unwrap a nested `private/` folder if the user uploaded the folder itself."""
+    children = list_remote_children(root_id)
+    expected = {"config", "profile", "tracker"}
+    child_names = {str(c.get("name", "")) for c in children if c.get("mimeType") == FOLDER_MIME}
+    if not (child_names & expected):
+        private_node = next(
+            (c for c in children if c.get("name") == "private" and c.get("mimeType") == FOLDER_MIME),
+            None,
+        )
+        if private_node:
+            inner_id = str(private_node["id"])
+            return inner_id, f"{root_name}/private", list_remote_children(inner_id)
+    return root_id, root_name, children
+
+
 def cmd_status(args: argparse.Namespace) -> int:
     data_dir = get_data_dir(args.data_dir)
     print(f"Local DATA_DIR: {data_dir} (exists={data_dir.exists()})")
@@ -257,8 +274,8 @@ def cmd_status(args: argparse.Namespace) -> int:
         print("Local entries:", ", ".join(sorted(p.name for p in data_dir.iterdir())))
     ensure_gdrive_cli()
     root_id, root_name = resolve_root_folder_id(args.folder_id)
-    children = list_remote_children(root_id)
-    print(f"Remote Drive root: {root_name} (id={root_id})")
+    eff_id, eff_name, children = resolve_effective_root(root_id, root_name)
+    print(f"Remote Drive root: {eff_name} (id={eff_id})")
     print("Remote entries:", ", ".join(sorted(str(c.get("name")) for c in children)) or "(empty)")
     return 0
 
@@ -267,8 +284,8 @@ def cmd_pull(args: argparse.Namespace) -> int:
     data_dir = get_data_dir(args.data_dir)
     ensure_gdrive_cli()
     root_id, root_name = resolve_root_folder_id(args.folder_id)
-    print(f"Pulling from Drive '{root_name}' ({root_id}) -> {data_dir}")
-    root_children = list_remote_children(root_id)
+    eff_id, eff_name, root_children = resolve_effective_root(root_id, root_name)
+    print(f"Pulling from Drive '{eff_name}' ({eff_id}) -> {data_dir}")
     total_dl = 0
     total_skip = 0
 
@@ -307,7 +324,8 @@ def cmd_push(args: argparse.Namespace) -> int:
         raise FileNotFoundError(f"Local DATA_DIR does not exist: {data_dir}")
     ensure_gdrive_cli()
     root_id, root_name = resolve_root_folder_id(args.folder_id, create_if_missing=True)
-    print(f"Pushing from {data_dir} -> Drive '{root_name}' ({root_id})")
+    eff_id, eff_name, _ = resolve_effective_root(root_id, root_name)
+    print(f"Pushing from {data_dir} -> Drive '{eff_name}' ({eff_id})")
     total_up = 0
     total_upd = 0
 
@@ -320,7 +338,7 @@ def cmd_push(args: argparse.Namespace) -> int:
             raise ValueError(f"--file must be relative to DATA_DIR ({data_dir}): {args.file}") from exc
         if not local_file.is_file():
             raise FileNotFoundError(f"Local file not found: {local_file}")
-        parent_id = root_id
+        parent_id = eff_id
         for part in rel.parts[:-1]:
             parent_id = ensure_remote_subfolder(parent_id, part, dry_run=args.dry_run)
         children = [] if parent_id.startswith("DRY_RUN:") else list_remote_children(parent_id)
@@ -336,13 +354,13 @@ def cmd_push(args: argparse.Namespace) -> int:
         if scope == "archive":
             print("SKIP: refusing to sync 'archive' automatically.", file=sys.stderr)
             continue
-        sub_id = ensure_remote_subfolder(root_id, scope, dry_run=args.dry_run)
+        sub_id = ensure_remote_subfolder(eff_id, scope, dry_run=args.dry_run)
         u, p = push_folder(data_dir / scope, sub_id, dry_run=args.dry_run)
         total_up += u
         total_upd += p
 
     if args.app:
-        apps_id = ensure_remote_subfolder(root_id, "applications", dry_run=args.dry_run)
+        apps_id = ensure_remote_subfolder(eff_id, "applications", dry_run=args.dry_run)
         app_id = ensure_remote_subfolder(apps_id, args.app, dry_run=args.dry_run)
         u, p = push_folder(data_dir / "applications" / args.app, app_id, dry_run=args.dry_run)
         total_up += u

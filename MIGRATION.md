@@ -24,7 +24,7 @@ Follow these steps to publish the generic framework to a **public GitHub reposit
 
 1. In Antigravity, open **Plugins Manager** and sign in to the **Google Drive (`gdrive`)** plugin (and verify **Gmail (`gmail`)** is signed in if using `update-jobs`).
 2. *(Optional)* Copy `.env.example` to `.env` and fill in `GDRIVE_ROOT_FOLDER_ID` with the folder ID from your Drive URL (`https://drive.google.com/drive/folders/<ID>`) to skip folder-name lookup.
-3. Verify sync (read-only check first):
+3. Verify sync (read-only check first — ask the **Antigravity agent** to run `sync_drive.py`, because the `gdrive` plugin CLI is injected only into the agent's `PATH`, not a regular OS terminal):
    ```bash
    python3 scripts/data_paths.py
    python3 scripts/sync_drive.py status

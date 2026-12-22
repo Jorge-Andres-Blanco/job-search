@@ -41,6 +41,7 @@ python3 scripts/data_paths.py
 python3 scripts/sync_drive.py status
 python3 scripts/sync_drive.py pull
 ```
+*(Note: `sync_drive.py` wraps Antigravity's `gdrive` plugin CLI, which is injected only into the agent's `PATH`—ask the Antigravity agent to run it, or use `rclone` / Drive web UI from a regular shell.)*
 
 **3. Common commands:**
 ```bash

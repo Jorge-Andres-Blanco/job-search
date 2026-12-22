@@ -1,0 +1,23 @@
+{
+  "Date": "2026-01-10",
+  "Company": "Acme Corp",
+  "Role": "Data Analyst",
+  "Location": "Austin, TX",
+  "Work Mode": "Hybrid",
+  "Link": "https://careers.acme.example.com/jobs/12345",
+  "Source": "Company Portal",
+  "Status": "Drafted",
+  "Follow-up Date": "2026-01-24",
+  "Skills Demanded": "SQL, Python, Tableau, Power BI, data cleaning, operational reporting, KPI tracking",
+  "Skills Emphasized in CV": "Python (Pandas, NumPy), SQL (PostgreSQL), Tableau, Power BI, automated reporting",
+  "CV Track & Version": "Data & Analytics v1 (Example)",
+  "Cover Letter Reasons": "1. Fit: automated reporting & quantitative problem solving; 2. Interest: product-focused analytics culture; 3. Growth: deepening production BI skills",
+  "My Expectation": "$65,000 - $75,000 USD/yr",
+  "Estimated Market Range": "$60,000 - $80,000 USD/yr (example estimate)",
+  "Salary Estimate Source": "Example public salary benchmark",
+  "Skills Fit (0-10)": "8",
+  "Education Fit (0-10)": "9",
+  "Salary Fit (0-10)": "8",
+  "Location/Mode Fit (0-10)": "9",
+  "Growth Fit (0-10)": "8"
+}

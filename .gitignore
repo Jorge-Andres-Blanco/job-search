@@ -1,0 +1,27 @@
+# Private candidate data & local Google Drive mirror (NEVER commit)
+private/
+.env
+.env.local
+
+# Generated PDFs outside examples/
+*.pdf
+!examples/**/*.pdf
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# OS / Editor
+.DS_Store
+~$*.xlsx
+
+# Local portfolio clone
+portfolio-site/

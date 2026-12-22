@@ -1,0 +1,88 @@
+{
+  "layout": {
+    "doc_font_pt": 10,
+    "helvet_scale": 0.96,
+    "body_size": "normalsize",
+    "contact_size": "normalsize",
+    "meta_size": "small",
+    "section_size": "normalsize",
+    "margin_x": "0.55in",
+    "margin_y": "0.50in",
+    "section_space_pt": 10,
+    "item_sep_pt": 3.0,
+    "entry_space_pt": 6.0
+  },
+  "name": "Alex Rivera",
+  "subtitle": "Data Analyst | Python, SQL & Business Reporting",
+  "contact": [
+    {"text": "Austin, TX"},
+    {"text": "alex.rivera@example.com", "url": "mailto:alex.rivera@example.com"},
+    {"text": "+1 555-0100"},
+    {"text": "LinkedIn", "url": "https://linkedin.com/in/alex-rivera-example"},
+    {"text": "GitHub", "url": "https://github.com/alex-rivera-example"}
+  ],
+  "summary": "Applied Mathematics graduate with Python automation, SQL analysis, and dashboarding experience across academic and internship teams. Transitioning from academic research into commercial analytics to support operational reporting and data-driven decision-making.",
+  "experience": [
+    {
+      "title": "Data Analytics Intern — Sample Research Lab",
+      "dates": "Jan 2025 – Aug 2025",
+      "location": "Austin, TX",
+      "link_text": "Project Repository",
+      "link_url": "https://github.com/alex-rivera-example/sample-pipeline",
+      "bullets": [
+        "Automated weekly CSV ingestion and validation in Python, reducing manual preparation time by 40% across recurring reporting cycles.",
+        "Built interactive dashboards tracking monthly sensor reliability trends, enabling faster issue triage for a 6-person team."
+      ]
+    },
+    {
+      "title": "Teaching Assistant — Example State University",
+      "dates": "Aug 2023 – Dec 2024",
+      "location": "Austin, TX",
+      "bullets": [
+        "Led weekly lab sections on Python and introductory statistics for more than 25 undergraduate students, adapting explanations by background.",
+        "Reviewed student code assignments and documented reusable troubleshooting notes to cut repeat lab questions."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "title": "Urban Transit Ridership Analysis",
+      "meta": "SQL, Tableau",
+      "dates": "Oct 2024",
+      "link_text": "Repository",
+      "link_url": "https://github.com/alex-rivera-example/transit-eda",
+      "bullets": [
+        "Cleaned 12 months of public trip records in PostgreSQL and built an interactive Tableau dashboard comparing weekday and weekend peaks."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "B.Sc. in Applied Mathematics",
+      "dates": "Aug 2021 – May 2025",
+      "institution": "Example State University",
+      "details": [
+        "Coursework: Probability & Statistics, Database Systems, Data Visualization."
+      ]
+    },
+    {
+      "degree": "Example Data Analytics Certificate",
+      "dates": "2025"
+    }
+  ],
+  "skills": [
+    {
+      "category": "Data & Programming",
+      "items": "Python (Pandas, NumPy), SQL (PostgreSQL), Bash, Git."
+    },
+    {
+      "category": "BI & Visualization",
+      "items": "Tableau, Power BI, Excel."
+    },
+    {
+      "category": "Professional Strengths",
+      "items": "Analytical problem solving, clear technical communication, independent learning."
+    }
+  ],
+  "languages": "English — Fluent | Spanish — Conversational"
+}

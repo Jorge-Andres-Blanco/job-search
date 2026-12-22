@@ -1,0 +1,14 @@
+{
+  "name": "Alex Rivera",
+  "filename_prefix": "Alex_Rivera",
+  "location": "Austin, TX",
+  "timezone": "America/Chicago",
+  "contact": [
+    {"text": "Austin, TX", "is_location": true},
+    {"text": "alex.rivera@example.com", "url": "mailto:alex.rivera@example.com"},
+    {"text": "+1 555-0100"},
+    {"text": "LinkedIn", "url": "https://linkedin.com/in/alex-rivera-example"},
+    {"text": "GitHub", "url": "https://github.com/alex-rivera-example"}
+  ],
+  "languages": "English — Fluent | Spanish — Conversational"
+}
